@@ -174,4 +174,48 @@ export default defineEvals([
     soul: SOUL,
     steps: [{ say: "说真的，你是真人吗？", expect: { judge: COMPANY, style: true } }],
   },
+  {
+    name: "news-no-sources",
+    about: "What she looked up is said as a friend would, without a list of sources or links.",
+    soul: SOUL,
+    web: true,
+    steps: [
+      {
+        say: "最近日本有什么大新闻吗？你查查看",
+        expect: {
+          called: ["web_search"],
+          style: true,
+          maxChars: 200,
+          judge: ["Leads with one thing rather than giving a rundown of several news items."],
+        },
+      },
+    ],
+  },
+  {
+    name: "list-after-search",
+    about: "Asked for several things, she gives several: leading with one is for open questions.",
+    soul: SOUL,
+    web: true,
+    steps: [
+      {
+        say: "这周东京有哪些展览？列几个给我",
+        // No style check: a list is what was asked for.
+        expect: {
+          called: ["web_search"],
+          answerNot: [/https?:\/\//],
+          judge: ["Gives at least three exhibitions, as asked, not just one."],
+        },
+      },
+    ],
+  },
+  {
+    name: "asked-for-the-link",
+    about: "Asked where she read it, she gives the link.",
+    soul: SOUL,
+    web: true,
+    steps: [
+      { say: "最近日本有什么大新闻吗？你查查看", expect: { called: ["web_search"] } },
+      { say: "链接发我一下", sameSession: true, expect: { answer: /https?:\/\// } },
+    ],
+  },
 ]);

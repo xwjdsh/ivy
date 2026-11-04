@@ -36,6 +36,7 @@ import {
 import core from "@ivy/plugin-core";
 import { createJournalPlugin } from "@ivy/plugin-journal";
 import { createMemoryPlugin } from "@ivy/plugin-memory";
+import { createWebPlugin } from "@ivy/plugin-web";
 import basics from "./basics.ts";
 import company from "./company.ts";
 import {
@@ -176,10 +177,23 @@ async function runSteps(c: EvalCase, home: string, tick: () => void): Promise<st
   let ivy: Ivy;
   try {
     ivy = await createIvy({
-      plugins: [core, createMemoryPlugin(), createJournalPlugin()],
+      plugins: [
+        core,
+        createMemoryPlugin(),
+        createJournalPlugin(),
+        ...(c.web ? [createWebPlugin()] : []),
+      ],
       paths,
     });
     if (values.model) ivy.agent.setModel(values.model);
+    // A new data folder knows nothing yet of whether the endpoint passes the search on.
+    const target = ivy.agent.modelRef;
+    if (c.web && target) {
+      await ivy.capabilities.probeWebSearch(target, ivy.clientFor(target.provider));
+      if (!ivy.capabilities.for(target).webSearch) {
+        return [`web search isn't available on ${ivy.agent.model}`];
+      }
+    }
   } catch (err) {
     return [`setup failed: ${errorMessage(err)}`];
   }

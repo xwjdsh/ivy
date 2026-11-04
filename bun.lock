@@ -19,6 +19,7 @@
         "@ivy/plugin-core": "workspace:*",
         "@ivy/plugin-journal": "workspace:*",
         "@ivy/plugin-memory": "workspace:*",
+        "@ivy/plugin-web": "workspace:*",
       },
     },
     "packages/cli": {

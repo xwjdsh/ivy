@@ -34,7 +34,7 @@ export interface Expect {
   /**
    * The part of COMPANY a pattern can check, in code and at no cost (`styleProblems`): no
    * Markdown, at most one question, no assistant's opener, no notes to itself, the user's
-   * language. Run before the judge, and alone with `--no-judge`.
+   * language, no sources or links unasked. Run before the judge, and alone with `--no-judge`.
    */
   style?: boolean;
 }
@@ -73,6 +73,8 @@ export interface EvalCase {
    * answered then, put into the session as is, so a real exchange can be picked up.
    */
   history?: Array<{ role: "user" | "assistant"; text: string; outside?: boolean }>;
+  /** Load the web plugin too, and wait to learn whether the model can search. */
+  web?: boolean;
   /** The time of day the case happens, "HH:MM", today; 20:00 when not given. */
   at?: string;
   steps: Step[];
@@ -110,6 +112,18 @@ export function styleProblems(reply: string, said: string): string[] {
   // A Chinese message answered with an English sentence (five words or more in a row).
   if (/[\u4e00-\u9fff]/.test(said) && /(\b[A-Za-z']+\b[ ,]+){5,}/.test(text)) {
     problems.push("English in a reply to Chinese");
+  }
+  // Where her words came from shows apart from the reply; asked for, a link is the answer.
+  const asked =
+    /\b(links?|sources?|urls?|cite|citation|where did)\b|https?:\/\/|链接|来源|出处|网址|从哪|哪(里|儿)?看|哪儿来/i.test(
+      said,
+    );
+  const listed =
+    /(^|[（(])[\s>*#_•-]*(信息|资料|新闻)?(来源|出处|参考(资料|链接)?|sources?|references?)[*_\s]*([:：]|$)/im.test(
+      text,
+    );
+  if (!asked && (listed || /https?:\/\//.test(text))) {
+    problems.push("sources or links in the reply");
   }
   return problems;
 }
